@@ -4,15 +4,10 @@ import java.util.ArrayList;
 
 import orders.Order;
 
-/**
- * A customer: browses restaurants and places orders.
- * Inherits the account data and behaviour from {@link User}.
- */
 public class Customer extends User {
 
     private String address;
 
-    /** Association: a customer keeps the history of his orders. */
     private final ArrayList<Order> orders;
 
     public Customer(String name, String username, String email, String phone,
@@ -32,12 +27,10 @@ public class Customer extends User {
         }
     }
 
-    /** @return a copy of the customer's orders (the original list stays private). */
     public ArrayList<Order> getOrders() {
         return new ArrayList<>(orders);
     }
 
-    /** Adds an order to the customer's history. Called by the platform. */
     public void addOrder(Order order) {
         if (order != null && !orders.contains(order)) {
             orders.add(order);

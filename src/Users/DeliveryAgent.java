@@ -4,16 +4,11 @@ import java.util.ArrayList;
 
 import orders.Order;
 
-/**
- * A delivery agent: delivers customer orders.
- * Inherits the account data and behaviour from {@link User}.
- */
 public class DeliveryAgent extends User {
 
     private String vehicle;
     private boolean available;
 
-    /** Association: the orders assigned to this agent. */
     private final ArrayList<Order> assignedOrders;
 
     public DeliveryAgent(String name, String username, String email, String phone,
@@ -42,12 +37,10 @@ public class DeliveryAgent extends User {
         this.available = available;
     }
 
-    /** @return a copy of the assigned orders (the original list stays private). */
     public ArrayList<Order> getAssignedOrders() {
         return new ArrayList<>(assignedOrders);
     }
 
-    /** Assigns an order to this agent. Called by the platform / the order. */
     public void addAssignedOrder(Order order) {
         if (order != null && !assignedOrders.contains(order)) {
             assignedOrders.add(order);

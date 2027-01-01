@@ -14,30 +14,8 @@ import platform.FootDelivary;
 import restaurent.FoodItem;
 import restaurent.Restaurent;
 
-/**
- * Entry point of the Food Delivery Application.
- *
- * <p>Execution scenario:</p>
- * <ol>
- *   <li>creation of the food delivery platform;</li>
- *   <li>creation of the users: 2 customers, 2 restaurant owners and
- *       2 delivery agents;</li>
- *   <li>creation of 2 restaurants offering different food items;</li>
- *   <li>interaction between the users and the platform, shown through
- *       {@code User} references (dynamic polymorphism);</li>
- *   <li>creation of 2 customer orders containing different food items;</li>
- *   <li>assignment of the orders to delivery agents;</li>
- *   <li>login, then operations management menus according to the role
- *       (customer / restaurant owner / delivery agent), with the order
- *       information and the global statistics.</li>
- * </ol>
- *
- * <p>There is no file storage: all the data lives in memory and is
- * recreated every time the program starts.</p>
- */
 public class Main {
 
-    /** Utility class: it is never instantiated. */
     private Main() {
     }
 
@@ -56,7 +34,6 @@ public class Main {
         System.out.println();
         platform.displayStatistics();
 
-        // Login loop: after logging out, another user can log in.
         boolean running = true;
         while (running) {
             System.out.println();
@@ -78,7 +55,6 @@ public class Main {
             System.out.println("Welcome " + user.getName() + " (" + user.getRole() + ")!");
             user.interactWithPlatform();
 
-            // The menu depends on the real type of the logged-in user.
             if (user instanceof Customer) {
                 customerMenu(scanner, platform, (Customer) user);
             } else if (user instanceof RestaurantOwner) {
@@ -95,33 +71,25 @@ public class Main {
         scanner.close();
     }
 
-    // ------------------------------------------------------------------
-    // Demo data: 2 users of each type, 2 restaurants, 2 orders
-    // ------------------------------------------------------------------
-
     private static void seedData(FootDelivary platform) {
-        // 2 customers (buyers)
+
         Customer amine = new Customer("Amine Benali", "amine", "amine@example.com",
                 "0550 11 22 33", "amine123", "12 Rue Didouche Mourad, Algiers");
         Customer sara = new Customer("Sara Mansouri", "sara", "sara@example.com",
                 "0661 44 55 66", "sara123", "Cite 200 Logements, Bab Ezzouar");
 
-        // 2 restaurant owners
         RestaurantOwner yacine = new RestaurantOwner("Yacine Haddad", "yacine",
                 "yacine@example.com", "0770 77 88 99", "yacine123");
         RestaurantOwner lina = new RestaurantOwner("Lina Cherif", "lina",
                 "lina@example.com", "0799 10 20 30", "lina123");
 
-        // 2 delivery agents
         DeliveryAgent karim = new DeliveryAgent("Karim Boudiaf", "karim",
                 "karim@example.com", "0555 12 34 56", "karim123", "Motorbike");
         DeliveryAgent nadia = new DeliveryAgent("Nadia Saidi", "nadia",
                 "nadia@example.com", "0666 65 43 21", "nadia123", "Car");
 
-        // All the users are registered through User references.
         platform.registerUser(amine, sara, yacine, lina, karim, nadia);
 
-        // Restaurant 1, managed by Yacine
         Restaurent pizzaPalace = new Restaurent("Pizza Palace",
                 "Algiers Centre", yacine);
         pizzaPalace.addFoodItem("Margherita Pizza", "Tomato, mozzarella, basil", 800);
@@ -131,7 +99,6 @@ public class Main {
                 "Soup of the day", 300);
         seasonalSoup.makeUnavailable();
 
-        // Restaurant 2, managed by Lina
         Restaurent burgerHouse = new Restaurent("Burger House",
                 "Bab Ezzouar", lina);
         burgerHouse.addFoodItem("Classic Burger", "Beef, lettuce, tomato", 650);
@@ -144,24 +111,18 @@ public class Main {
         platform.addRestaurent(pizzaPalace);
         platform.addRestaurent(burgerHouse);
 
-        // Order 1: Amine orders from Pizza Palace, Karim delivers it.
         Order order1 = platform.createOrder(amine, pizzaPalace);
         order1.addItem(pizzaPalace.findFoodItem("Margherita Pizza"));
         order1.addItem(pizzaPalace.findFoodItem("Tiramisu"), 2);
         platform.assignOrder(order1, karim);
         order1.updateStatus(OrderStatus.PREPARING);
 
-        // Order 2: Sara orders from Burger House, Nadia delivers it.
         Order order2 = platform.createOrder(sara, burgerHouse);
         order2.addItem(burgerHouse.findFoodItem("Cheese Burger"), 2);
         order2.addItem(burgerHouse.findFoodItem("French Fries"));
         platform.assignOrder(order2, nadia);
         order2.updateStatus(OrderStatus.READY);
     }
-
-    // ------------------------------------------------------------------
-    // Customer operations
-    // ------------------------------------------------------------------
 
     private static void customerMenu(Scanner scanner, FootDelivary platform,
                                      Customer customer) {
@@ -215,7 +176,6 @@ public class Main {
         }
     }
 
-    /** Lets a customer build an order item by item, then validates it. */
     private static void placeOrder(Scanner scanner, FootDelivary platform,
                                    Customer customer) {
         Restaurent restaurent = chooseRestaurent(scanner, platform);
@@ -270,7 +230,6 @@ public class Main {
         order.displayInfo();
     }
 
-    /** Merges a chosen item into the temporary list (same item = more quantity). */
     private static void addChosenItem(ArrayList<OrderItem> chosen,
                                       FoodItem item, int quantity) {
         for (OrderItem line : chosen) {
@@ -282,7 +241,6 @@ public class Main {
         chosen.add(new OrderItem(item, quantity));
     }
 
-    /** Lets a customer cancel one of his orders that is not out yet. */
     private static void cancelOrder(Scanner scanner, ArrayList<Order> orders) {
         ArrayList<Order> cancellable = new ArrayList<>();
         for (Order order : orders) {
@@ -309,10 +267,6 @@ public class Main {
             }
         }
     }
-
-    // ------------------------------------------------------------------
-    // Restaurant owner operations
-    // ------------------------------------------------------------------
 
     private static void ownerMenu(Scanner scanner, FootDelivary platform,
                                   RestaurantOwner owner) {
@@ -388,7 +342,6 @@ public class Main {
         }
     }
 
-    /** Owner side of the operations: PENDING -&gt; PREPARING -&gt; READY. */
     private static void updateRestaurantOrder(Scanner scanner,
                                               ArrayList<Order> orders) {
         ArrayList<Order> active = activeOrders(orders);
@@ -436,10 +389,6 @@ public class Main {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Delivery agent operations
-    // ------------------------------------------------------------------
-
     private static void agentMenu(Scanner scanner, FootDelivary platform,
                                   DeliveryAgent agent) {
         boolean loggedIn = true;
@@ -482,7 +431,6 @@ public class Main {
         }
     }
 
-    /** Agent side of the operations: READY -&gt; OUT_FOR_DELIVERY -&gt; DELIVERED. */
     private static void updateDelivery(Scanner scanner, ArrayList<Order> orders) {
         ArrayList<Order> active = activeOrders(orders);
         if (active.isEmpty()) {
@@ -521,11 +469,6 @@ public class Main {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Shared helpers
-    // ------------------------------------------------------------------
-
-    /** Asks the user to pick a restaurant from the numbered list. */
     private static Restaurent chooseRestaurent(Scanner scanner, FootDelivary platform) {
         platform.displayRestaurents();
         ArrayList<Restaurent> restaurents = platform.getRestaurents();
@@ -539,7 +482,6 @@ public class Main {
         return restaurents.get(choice - 1);
     }
 
-    /** Asks the user to pick an item from a restaurant menu. */
     private static FoodItem chooseMenuItem(Scanner scanner, Restaurent restaurent) {
         restaurent.displayMenu();
         ArrayList<FoodItem> menu = restaurent.getMenu();
@@ -553,7 +495,6 @@ public class Main {
         return menu.get(choice - 1);
     }
 
-    /** @return the orders that are neither delivered nor cancelled. */
     private static ArrayList<Order> activeOrders(ArrayList<Order> orders) {
         ArrayList<Order> active = new ArrayList<>();
         for (Order order : orders) {
@@ -564,7 +505,6 @@ public class Main {
         return active;
     }
 
-    /** Asks the user to pick an order from the numbered list. */
     private static Order chooseOrder(Scanner scanner, ArrayList<Order> orders) {
         for (int i = 0; i < orders.size(); i++) {
             Order order = orders.get(i);
@@ -579,7 +519,6 @@ public class Main {
         return orders.get(choice - 1);
     }
 
-    /** Displays a list of orders, or a message when it is empty. */
     private static void displayOrders(ArrayList<Order> orders, String emptyMessage) {
         if (orders.isEmpty()) {
             System.out.println(emptyMessage);
@@ -591,7 +530,6 @@ public class Main {
         }
     }
 
-    /** Reads a whole line of text (empty string at end of input). */
     private static String readLine(Scanner scanner, String prompt) {
         System.out.print(prompt);
         if (!scanner.hasNextLine()) {
@@ -600,7 +538,6 @@ public class Main {
         return scanner.nextLine().trim();
     }
 
-    /** Reads an integer, asking again while the input is not a number. */
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             String input = readLine(scanner, prompt);
@@ -615,7 +552,6 @@ public class Main {
         }
     }
 
-    /** Reads a decimal number, asking again while the input is invalid. */
     private static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             String input = readLine(scanner, prompt);

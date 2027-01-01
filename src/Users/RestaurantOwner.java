@@ -3,13 +3,8 @@ package Users;
 import restaurent.FoodItem;
 import restaurent.Restaurent;
 
-/**
- * A restaurant owner: manages one restaurant and its menu.
- * Inherits the account data and behaviour from {@link User}.
- */
 public class RestaurantOwner extends User {
 
-    /** Association: an owner manages one restaurant. */
     private Restaurent restaurent;
 
     public RestaurantOwner(String name, String username, String email, String phone,
@@ -22,7 +17,6 @@ public class RestaurantOwner extends User {
         return restaurent;
     }
 
-    /** Links this owner to a restaurant (and the restaurant back to him). */
     public void setRestaurent(Restaurent restaurent) {
         this.restaurent = restaurent;
         if (restaurent != null && restaurent.getOwner() != this) {
@@ -30,23 +24,10 @@ public class RestaurantOwner extends User {
         }
     }
 
-    /**
-     * Adds an existing food item to the restaurant menu.
-     * This is one of two overloaded {@code addFoodItem} methods
-     * (static polymorphism).
-     *
-     * @return {@code true} if the item was added
-     */
     public boolean addFoodItem(FoodItem item) {
         return restaurent != null && restaurent.addFoodItem(item);
     }
 
-    /**
-     * Creates a food item and adds it to the restaurant menu.
-     * Overload of {@link #addFoodItem(FoodItem)}.
-     *
-     * @return the created item, or {@code null} if there is no restaurant
-     */
     public FoodItem addFoodItem(String name, String description, double price) {
         if (restaurent == null) {
             return null;
@@ -54,7 +35,6 @@ public class RestaurantOwner extends User {
         return restaurent.addFoodItem(name, description, price);
     }
 
-    /** @return {@code true} if an item with this name was removed from the menu */
     public boolean removeFoodItem(String itemName) {
         return restaurent != null && restaurent.removeFoodItem(itemName);
     }
